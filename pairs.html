@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pairs</title>
+<style>
+:root{
+  --bg:#12305a; --card:#2f7fd8; --face:#ffffff; --ok:#2e9e5b; --text:#ffffff; --bar:#0d2444;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#d9ecff; --card:#2f7fd8; --face:#ffffff; --ok:#2e9e5b; --text:#12305a; --bar:#b9d9fb; color-scheme: light; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bar);gap:8px}
+header h1{margin:0;font-size:22px;white-space:nowrap}
+button{font:inherit}
+.btn{border:0;border-radius:14px;padding:12px 20px;font-size:20px;font-weight:700;background:var(--card);color:#fff}
+.btn:active{transform:scale(.96)}
+#board{flex:1 1 auto;min-height:0;display:grid;gap:10px;padding:10px;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr)}
+#board.easy{grid-template-rows:repeat(2,1fr)}
+@media (orientation:landscape){
+  #board{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr)}
+  #board.easy{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}
+}
+.card{border:0;border-radius:18px;background:var(--card);color:#fff;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;font-size:min(16vmin,22vw);line-height:1;overflow:hidden}
+.card.up{background:var(--face)}
+.card.done{background:#c9f0d6}
+.card .f{display:none}
+.card.up .f,.card.done .f{display:block}
+.card.up .b,.card.done .b{display:none}
+#win{display:none;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;flex-direction:column;gap:20px;z-index:5}
+#win.show{display:flex}
+#win div{font-size:min(14vmin,18vw);font-weight:800;color:#fff;text-align:center}
+#set{display:none;position:fixed;left:0;right:0;top:0;bottom:0;background:var(--bg);z-index:6;padding:24px;flex-direction:column;gap:18px;align-items:flex-start}
+#set.show{display:flex}
+#set h2{margin:0;font-size:26px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.on{background:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pairs</h1>
+  <button class="btn" id="again">New game</button>
+  <button class="btn" id="gear" style="background:transparent;opacity:.5;padding:12px 14px">&#9881;</button>
+</header>
+<div id="board"></div>
+<div id="win"><div>Well done!</div><button class="btn" id="winbtn" style="font-size:28px;padding:18px 32px">Play again</button></div>
+<div id="set">
+  <h2>Grown-ups</h2>
+  <div class="row"><button class="btn" id="sndbtn">Sound: on</button></div>
+  <div class="row"><button class="btn" id="m4">4 cards</button><button class="btn" id="m8">8 cards</button></div>
+  <button class="btn" id="close">Back to game</button>
+</div>
+<script>
+(function(){
+  var ITEMS=[{e:"\uD83D\uDE97",w:"car"},{e:"\u2B50",w:"star"},{e:"\u2744\uFE0F",w:"snow"},{e:"\uD83C\uDFB5",w:"music"}];
+  var sound=true, cards=8, first=null, lock=false, matched=0, timer=null, actx=null;
+  var board=document.getElementById("board");
+
+  function beep(freqs){
+    if(!sound) return;
+    try{
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+      var t=actx.currentTime;
+      freqs.forEach(function(f,i){
+        var o=actx.createOscillator(), g=actx.createGain();
+        o.frequency.value=f; o.type="sine";
+        g.gain.setValueAtTime(0.0001,t+i*0.15);
+        g.gain.exponentialRampToValueAtTime(0.25,t+i*0.15+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.15+0.3);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t+i*0.15); o.stop(t+i*0.15+0.32);
+      });
+    }catch(e){}
+  }
+  function say(text){
+    if(!sound) return;
+    try{
+      var u=new SpeechSynthesisUtterance(text); u.rate=0.8; u.pitch=1.1;
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+  function newGame(){
+    clearTimeout(timer); first=null; lock=false; matched=0;
+    document.getElementById("win").classList.remove("show");
+    var n=cards/2, deck=[];
+    ITEMS.slice(0,n).forEach(function(it,i){deck.push({id:i,it:it});deck.push({id:i,it:it});});
+    shuffle(deck);
+    board.className = cards===4 ? "easy" : "";
+    board.innerHTML="";
+    deck.forEach(function(d){
+      var b=document.createElement("button");
+      b.className="card"; b.setAttribute("aria-label","card");
+      b.innerHTML='<span class="b">\u2744\uFE0F</span><span class="f">'+d.it.e+'</span>';
+      b._d=d;
+      b.addEventListener("click",function(){tap(b);});
+      board.appendChild(b);
+    });
+  }
+  function tap(b){
+    if(lock||b.classList.contains("up")||b.classList.contains("done")) return;
+    b.classList.add("up");
+    say(b._d.it.w);
+    if(!first){first=b;return;}
+    var a=first; first=null;
+    if(a._d.id===b._d.id){
+      a.classList.remove("up");b.classList.remove("up");
+      a.classList.add("done");b.classList.add("done");
+      matched++;
+      beep([660,880]);
+      if(matched===cards/2){
+        setTimeout(function(){beep([523,659,784,1047]);say("Well done");document.getElementById("win").classList.add("show");},700);
+      }
+    }else{
+      lock=true;
+      timer=setTimeout(function(){a.classList.remove("up");b.classList.remove("up");lock=false;},3000);
+    }
+  }
+
+  document.getElementById("again").addEventListener("click",newGame);
+  document.getElementById("winbtn").addEventListener("click",newGame);
+
+  var set=document.getElementById("set"), hold=null;
+  var gear=document.getElementById("gear");
+  function openSet(){set.classList.add("show");}
+  gear.addEventListener("pointerdown",function(){hold=setTimeout(openSet,1500);});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){gear.addEventListener(ev,function(){clearTimeout(hold);});});
+  document.getElementById("close").addEventListener("click",function(){set.classList.remove("show");newGame();});
+  var sb=document.getElementById("sndbtn");
+  sb.className="btn on";
+  sb.addEventListener("click",function(){sound=!sound;sb.textContent="Sound: "+(sound?"on":"off");sb.className="btn"+(sound?" on":"");});
+  var m4=document.getElementById("m4"), m8=document.getElementById("m8");
+  function mode(n){cards=n;m4.className="btn"+(n===4?" on":"");m8.className="btn"+(n===8?" on":"");}
+  m4.addEventListener("click",function(){mode(4);});
+  m8.addEventListener("click",function(){mode(8);});
+  mode(8);
+  newGame();
+})();
+</script>
+</body>
+</html>

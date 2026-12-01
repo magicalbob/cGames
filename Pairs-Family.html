@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pairs Family</title>
+<title>Pairs Family UK Voice Fixed</title>
 <style>
 :root{
   --bg:#12305a; --card:#2f7fd8; --face:#ffffff; --ok:#2e9e5b; --text:#ffffff; --bar:#0d2444;
@@ -56,6 +56,14 @@ button{font:inherit}
 <div id="set">
   <h2>Grown-ups</h2>
   <div class="row"><button class="btn" id="sndbtn">Sound: on</button></div>
+  <div style="display:flex;flex-direction:column;gap:8px;width:100%">
+    <label for="voiceSel" style="font-size:18px;font-weight:700">Voice: English UK</label>
+    <select id="voiceSel" style="font-size:18px;padding:12px;border-radius:12px;width:100%"></select>
+    <button class="btn" id="testVoice" style="background:#0d2444">Test voice: say Chris</button>
+    <button class="btn" id="reloadVoices" style="background:#5a3d00">Reload voices</button>
+    <p id="voiceDebug" style="font-size:14px;margin:0;opacity:.9;white-space:pre-wrap;word-break:break-word">Checking voices...</p>
+    <p style="font-size:15px;margin:0;opacity:.85">On the A11, use Settings, General management, Text to speech, Language English United Kingdom, for the best UK voice. On MacBook, use System Settings, Accessibility, Spoken Content, System voice English UK.</p>
+  </div>
   <div class="row"><button class="btn" id="m4">4 cards</button><button class="btn" id="m8">8 cards</button></div>
   <button class="btn" id="close">Back to game</button>
 </div>
@@ -86,12 +94,108 @@ button{font:inherit}
       });
     }catch(e){}
   }
+  var chosenVoice=null;
+  var savedName=null;
+  try{ savedName = localStorage.getItem('pairs_voice_name') || null; }catch(e){}
+  function listVoices(){
+    try{ return window.speechSynthesis.getVoices() || []; }catch(e){ return []; }
+  }
+  function isGB(v){
+    var lang=(v.lang||"").toLowerCase().replace('_','-');
+    return lang.indexOf("en-gb")===0 || lang==="en-gb" || lang.indexOf("en_gb")===0;
+  }
+  function pickVoice(){
+    var voices=listVoices();
+    if(!voices.length) return null;
+    // 1. Saved choice if it still exists and is GB
+    if(savedName){
+      for(var i=0;i<voices.length;i++){ if(voices[i].name===savedName) return voices[i]; }
+    }
+    var uk = voices.filter(isGB);
+    if(uk.length){
+      var prefer = ["google uk english","samsung","daniel","serena","moira","sonia","ryan","hazel","oliver","amelia","libby","ryan","natasha","english united kingdom","en-gb"];
+      for(var a=0;a<prefer.length;a++){
+        for(var b=0;b<uk.length;b++){
+          if(((uk[b].name||"")+" "+(uk[b].lang||"")).toLowerCase().indexOf(prefer[a])!==-1) return uk[b];
+        }
+      }
+      return uk[0];
+    }
+    return null; // Do NOT fall back to US - return null so we warn instead of speaking American
+  }
+  function updateDebug(){
+    var el=document.getElementById("voiceDebug");
+    if(!el) return;
+    var voices=listVoices();
+    var uk=voices.filter(isGB);
+    var txt="Found "+voices.length+" voices, "+uk.length+" are en-GB.\n";
+    if(chosenVoice) txt+="Using: "+chosenVoice.name+" ("+chosenVoice.lang+")\n";
+    else txt+="Using: NONE - will not speak in US voice. Install UK voice data, then tap Reload voices.\n";
+    txt+="All: "+voices.map(function(v){return v.name+" ["+v.lang+"]"}).join(", ");
+    el.textContent=txt;
+  }
+  function refreshVoiceList(){
+    var sel=document.getElementById("voiceSel");
+    if(!sel) return;
+    var voices=listVoices();
+    var uk=voices.filter(isGB);
+    // Only show GB voices in the dropdown - if none, show all with warning
+    var show = uk.length ? uk : voices;
+    sel.innerHTML="";
+    if(!uk.length){
+      var o0=document.createElement("option");
+      o0.value=""; o0.textContent="No en-GB voice found - install UK voice data";
+      sel.appendChild(o0);
+    }
+    show.forEach(function(v){
+      var o=document.createElement("option");
+      o.value=v.name; o.textContent=v.name+" ("+v.lang+")";
+      sel.appendChild(o);
+    });
+    // Re-pick if needed
+    if(!chosenVoice || !isGB(chosenVoice)){
+      var nv=pickVoice();
+      if(nv) chosenVoice=nv;
+    }
+    if(chosenVoice){
+      for(var k=0;k<sel.options.length;k++){ if(sel.options[k].value===chosenVoice.name){ sel.selectedIndex=k; break; } }
+    }
+    updateDebug();
+  }
   function say(text){
     if(!sound) return;
     try{
-      var u=new SpeechSynthesisUtterance(text); u.rate=0.8; u.pitch=1.1;
-      window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+      // Always re-pick right before speaking - voices load async
+      var fresh=pickVoice();
+      if(fresh) chosenVoice=fresh;
+      if(!chosenVoice){
+        // Try once more after a short delay, do not speak American
+        setTimeout(function(){ refreshVoiceList(); if(chosenVoice) say(text); else updateDebug(); }, 400);
+        updateDebug();
+        return;
+      }
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang="en-GB";
+      u.voice=chosenVoice;
+      u.rate=0.85;
+      u.pitch=1.0;
+      window.speechSynthesis.cancel();
+      // Small delay after cancel helps Chrome honour the voice
+      setTimeout(function(){ window.speechSynthesis.speak(u); }, 50);
     }catch(e){}
+  }
+  if(window.speechSynthesis){
+    refreshVoiceList();
+    window.speechSynthesis.onvoiceschanged=function(){ refreshVoiceList(); };
+    // Poll - Chrome on Android often loads voices late
+    var polls=0;
+    var pollId=setInterval(function(){
+      polls++;
+      refreshVoiceList();
+      if(chosenVoice || polls>20) clearInterval(pollId);
+    }, 500);
+    setTimeout(refreshVoiceList, 1000);
+    setTimeout(refreshVoiceList, 2000);
   }
   function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 
@@ -144,6 +248,21 @@ button{font:inherit}
   var sb=document.getElementById("sndbtn");
   sb.className="btn on";
   sb.addEventListener("click",function(){sound=!sound;sb.textContent="Sound: "+(sound?"on":"off");sb.className="btn"+(sound?" on":"");});
+  document.getElementById("voiceSel").addEventListener("change", function(){
+    var voices=listVoices();
+    for(var i=0;i<voices.length;i++){ if(voices[i].name===this.value){ chosenVoice=voices[i]; savedName=chosenVoice.name; try{ localStorage.setItem('pairs_voice_name', savedName); }catch(e){} break; } }
+    updateDebug();
+  });
+  document.getElementById("reloadVoices").addEventListener("click", function(){
+    // Force Chrome to reload voices
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    // Speak a silent utterance to trigger voice load
+    try{ var dummy=new SpeechSynthesisUtterance(""); dummy.volume=0; window.speechSynthesis.speak(dummy); }catch(e){}
+    setTimeout(refreshVoiceList, 500);
+    setTimeout(refreshVoiceList, 1500);
+    setTimeout(function(){ say("Chris"); }, 1600);
+  });
+  document.getElementById("testVoice").addEventListener("click", function(){ say("Chris"); });
   var m4=document.getElementById("m4"), m8=document.getElementById("m8");
   function mode(n){cards=n;m4.className="btn"+(n===4?" on":"");m8.className="btn"+(n===8?" on":"");}
   m4.addEventListener("click",function(){mode(4);});

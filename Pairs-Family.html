@@ -46,7 +46,7 @@ button{font:inherit}
 #win{display:none;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;flex-direction:column;gap:20px;z-index:5}
 #win.show{display:flex}
 #win div{font-size:min(14vmin,18vw);font-weight:800;color:#fff;text-align:center}
-#set{display:none;position:fixed;left:0;right:0;top:0;bottom:0;background:var(--bg);z-index:6;padding:24px;flex-direction:column;gap:18px;align-items:flex-start}
+#set{display:none;position:fixed;left:0;right:0;top:0;bottom:0;background:var(--bg);z-index:6;padding:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));flex-direction:column;gap:18px;align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}#set.show{display:flex}#set>*{flex-shrink:0}#closeTop{position:sticky;top:0;z-index:2;width:100%;background:#2e9e5b;font-size:24px;padding:18px 20px}#close{position:sticky;bottom:0;z-index:2;width:100%;background:#2e9e5b;font-size:24px;padding:18px 20px;margin-top:6px}
 #set.show{display:flex}
 #set h2{margin:0;font-size:26px}
 .row{display:flex;gap:12px;flex-wrap:wrap}
@@ -62,7 +62,7 @@ button{font:inherit}
 <div id="board"></div>
 <div id="cheer"><div id="cheerTrain">🚂</div><div id="cheerText">Yeah Daddy!</div></div><div id="win"><div>Whoo Whoo!<br>Well done!</div><button class="btn" id="winbtn" style="font-size:28px;padding:18px 32px">Play again</button></div>
 <div id="set">
-  <h2>Grown-ups</h2><p style='font-size:15px;margin:-8px 0 0;opacity:.85'>Opened by holding the Grown-ups button, or tapping it 3 times quickly.</p>
+  <h2>Grown-ups</h2><button class="btn" id="closeTop">Back to game</button><p style='font-size:15px;margin:-8px 0 0;opacity:.85'>Opened by holding the Grown-ups button, or tapping it 3 times quickly.</p>
   <div class="row"><button class="btn" id="sndbtn">Sound: on</button></div>
   <div style="display:flex;flex-direction:column;gap:8px;width:100%">
     <label for="voiceSel" style="font-size:18px;font-weight:700">Voice: English UK</label>
@@ -342,7 +342,7 @@ button{font:inherit}
     tapTimer=setTimeout(function(){ tapCount=0; }, 1800);
     if(tapCount>=3){ tapCount=0; openSet(); }
   });
-  document.getElementById("close").addEventListener("click",function(){set.classList.remove("show");newGame();});
+  function closeSet(){set.classList.remove("show");newGame();} document.getElementById("close").addEventListener("click",closeSet); document.getElementById("closeTop").addEventListener("click",closeSet);
   var sb=document.getElementById("sndbtn");
   sb.className="btn on";
   sb.addEventListener("click",function(){sound=!sound;sb.textContent="Sound: "+(sound?"on":"off");sb.className="btn"+(sound?" on":"");});

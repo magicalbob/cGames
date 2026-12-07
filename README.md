@@ -61,7 +61,7 @@ After that, the game waits. Press New Game, or Play again on the win screen, to 
 Controls
 The header has three buttons:
 
-Fullscreen: makes the game cover the whole screen. Works on the Samsung Galaxy Tab A11. Does not work on Mac or S24. On those devices, tapping it does nothing useful, so do not rely on it there. Exit is in Grown ups only, on the A11.
+Fullscreen: makes the game cover the whole screen. Exit fullscreen is in the grown ups section.
 New game: shuffles the cards and starts again. This is the button being tested with Christopher after a win.
 Grown-ups button: labelled Grown-ups with a gear. Opens the Grown ups panel. Hold it for about 0.8 seconds, or tap it 3 times quickly. The triple tap is the backup for Samsung phones where a long press opens the browser menu instead. While you hold it, the button turns yellow so you can see it working. This stops it being opened by accident during play.
 Grown ups panel

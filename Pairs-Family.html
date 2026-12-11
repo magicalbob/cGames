@@ -104,6 +104,46 @@ button{font:inherit}
     }catch(e){}
   }
   var YEAH = {"Dad":"Yeah Daddy", "Mum":"Yeah Mummy", "Robert":"Yeah Bob", "Chris":"Yeah Christopher"};
+// Mum's recordings - files must sit next to this HTML file
+var AUDIO_FILES = {
+  "dad": "dad.m4a",
+  "mum": "mum.m4a",
+  "robert": "robert.m4a",
+  "chris": "chris.m4a",
+  "yeah-daddy": "yeah-daddy.m4a",
+  "yeah-mummy": "yeah-mummy.m4a",
+  "yeah-bob": "yeah-bob.m4a",
+  "yeah-christopher": "yeah-christopher.m4a",
+  "whoo-whoo": "whoo-whoo.m4a",
+  "well-done": "well-done.m4a"
+};
+var YEAH_AUDIO = {"Dad":"yeah-daddy", "Mum":"yeah-mummy", "Robert":"yeah-bob", "Chris":"yeah-christopher"};
+var audioCache = {};
+function playFile(file, onDone){
+  try{
+    var a = audioCache[file];
+    if(!a){
+      a = new Audio(file);
+      a.preload = "auto";
+      audioCache[file] = a;
+    }
+    a.onended = function(){ if(onDone) onDone(); };
+    a.onerror = function(){ if(onDone) onDone(); };
+    a.currentTime = 0;
+    var p = a.play();
+    if(p && p.catch) p.catch(function(){ if(onDone) onDone(); });
+  }catch(e){ if(onDone) onDone(); }
+}
+function playPhrase(key, onDone){
+  var file = AUDIO_FILES[key];
+  if(file){
+    playFile(file, onDone);
+  }else{
+    // Fallback to text-to-speech if a file is missing
+    say(key);
+    if(onDone) onDone();
+  }
+}
   var showYeahText = true;
   try{ var v = localStorage.getItem("pairs_show_yeah_text"); if(v==="0") showYeahText=false; if(v==="1") showYeahText=true; }catch(e){}
   function showCheer(label){
@@ -117,7 +157,7 @@ button{font:inherit}
         setTimeout(function(){ cheer.classList.remove("show"); }, 1800);
       }
     }
-    say(msg);
+    playPhrase(YEAH_AUDIO[label] || msg);
   }
   function whooWhoo(){
     if(!sound) return;
@@ -305,7 +345,7 @@ button{font:inherit}
     try{ if(window.speechSynthesis && window.speechSynthesis.paused) window.speechSynthesis.resume(); }catch(e){}
     if(lock||b.classList.contains("up")||b.classList.contains("done")) return;
     b.classList.add("up");
-    say(b._d.it.w);
+    playPhrase(b._d.it.w);
     if(!first){first=b;return;}
     var a=first; first=null;
     if(a._d.id===b._d.id){
@@ -315,7 +355,7 @@ button{font:inherit}
       beep([660,880]);
       showCheer(b._d.it.label);
       if(matched===cards/2){
-        setTimeout(function(){whooWhoo();say("Whoo Whoo! Well done");document.getElementById("win").classList.add("show");},2200);
+        setTimeout(function(){whooWhoo();playPhrase("whoo-whoo", function(){ playPhrase("well-done"); });document.getElementById("win").classList.add("show");},2200);
       }
     }else{
       lock=true;
@@ -369,7 +409,7 @@ button{font:inherit}
     setTimeout(refreshVoiceList, 1500);
     setTimeout(function(){ say("Chris"); }, 1600);
   });
-  document.getElementById("testVoice").addEventListener("click", function(){ say("Chris"); });
+  document.getElementById("testVoice").addEventListener("click", function(){ playPhrase("chris"); });
   var yb = document.getElementById("yeahTextBtn");
   function refreshYeahBtn(){ if(yb) yb.textContent = "Show Yeah message: " + (showYeahText ? "on" : "off"); if(yb) yb.className = "btn" + (showYeahText ? " on" : ""); }
   refreshYeahBtn();

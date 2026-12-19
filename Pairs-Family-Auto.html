@@ -359,7 +359,7 @@ function playPhrase(key, onDone){
       beep([660,880]);
       showCheer(b._d.it.label);
       if(matched===cards/2){
-        setTimeout(function(){whooWhoo();playPhrase("whoo-whoo", function(){ playPhrase("well-done"); });document.getElementById("win").classList.add("show");},2200);
+        setTimeout(function(){whooWhoo();playPhrase("whoo-whoo", function(){ playPhrase("well-done"); });document.getElementById("win").classList.add("show");clearTimeout(winTimer);winTimer=setTimeout(function(){document.getElementById("win").classList.remove("show");newGame();},5000);},2200);
       }
     }else{
       lock=true;

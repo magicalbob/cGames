@@ -4,14 +4,12 @@ Games for my son with learning difficulties, for playing on his tablet.
 The first one is Pairs. A calm, touch-first matching game for one player. Other features and facilities can be added over time.
 
 Pairs
-It works on a Samsung Galaxy Tab A11 tablet, a Samsung Galaxy S24 phone, and a MacBook. The A11 is the main device.
+It works on a Samsung Galaxy Tab A11 tablet, a Samsung Galaxy S24 phone, an iPad (7th generation) and a MacBook. The A11 is the main device.
 
 Current production file: Pairs-Family.html
 
-Experimental variant: Pairs-Family-Auto.html — same game, but it starts a new game automatically after the win screen. Saved separately for testing later. It is not the main game.
-
 What it is
-Pairs shows a board of face-down cards. Each card has a steam train on the back. Chris likes trains, steam trains that go whoo whoo, so the train back and the train sound are part of the game, not decoration.
+Pairs shows a board of face-down cards. Each card has a steam train on the back. Chris likes trains, steam trains that go whoo whoo, so the train back and the train sound are part of the game, not just decoration.
 
 Tap a card to turn it over. Tap a second card.
 
@@ -21,7 +19,7 @@ If they do not match, they turn back over after 3 seconds.
 
 Find all the pairs to finish the game.
 
-The game does not start a new game by itself in the main version. That is deliberate, so Christopher's ability with the New Game button can be tested. The auto-restart version is kept as a separate file, Pairs-Family-Auto.html, for testing later.
+The game starts again by itself.
 
 The game uses four pairs of Christopher and his immediate family:
 
@@ -29,7 +27,7 @@ Dad
 Mum
 Robert
 Christopher
-Each person appears twice, so always 8 cards in total. There is no 4-card variant any more. The 4-card variant was removed. The game is about matching family members, so it always uses the full family.
+Each person appears twice, so always 8 cards in total.
 
 In portrait this is two columns and four rows. In landscape this is four columns and two rows.
 
@@ -44,8 +42,6 @@ Mum: Yeah Mummy
 Robert: Yeah Bob
 Christopher: Yeah Christopher
 The card label and the cheer name can be different, as with Robert and Bob, and Christopher and Chris. The card tap still says Robert and Christopher. The card label is Robert, the cheer is Yeah Bob. The card label is Christopher, the cheer is Yeah Christopher.
-
-Photos in this version are initial versions. Better pics will be swapped in before Christmas. The Daddy photo in the current file is the replacement JPEG supplied later, cropped to remove the black bars and centred on his face.
 
 How to play
 Open Pairs-Family.html in a web browser.
@@ -66,15 +62,13 @@ There is no timer, no score, and no fail message. The player can take as long as
 
 Once all matches are made the message "Whoo Whoo! Well done!" will be displayed. The Yeah cheer for the last pair is spoken first, then the Whoo Whoo steam train whistle, then Whoo Whoo!, then Well done.
 
-After that, the game waits. Press New Game, or Play again on the win screen, to restart. It does not restart by itself in the main version, so Christopher's ability with the New Game button can be tested.
-
-In Pairs-Family-Auto.html only, the game starts a new game automatically about 5 seconds after the win screen.
+The game starts a new game automatically about 5 seconds after the win screen.
 
 Controls
 The header has three buttons:
 
-Fullscreen: makes the game cover the whole screen. Exit fullscreen is in the Grown-ups section. Fullscreen works on the A11. It does not work on Mac or S24.
-New game: shuffles the cards and starts again. This is the button being tested with Christopher after a win.
+Fullscreen: makes the game cover the whole screen. Exit fullscreen is in the Grown-ups section
+New game: shuffles the cards and starts again.
 Grown-ups: labelled Grown-ups with a gear. Opens the Grown-ups panel. Hold it for about 0.8 seconds, or tap it 3 times quickly. The triple tap is the backup for Samsung phones where a long press opens the browser menu instead. While you hold it, the button turns yellow so you can see it working. This stops it being opened by accident during play.
 Grown-ups panel
 Tap Back to game to return. There is a Back to game button at the top of the panel, the panel scrolls, and a sticky Back to game button at the bottom. Returning starts a new game, so the new settings apply at once.
@@ -96,26 +90,24 @@ The voice is Mum's recordings, not text-to-speech. There is no stock Blackpool o
 
 The 10 clips live in audio/, at the same level as the HTML files. See Files below.
 
-audio/dad.m4a — says Dad
-audio/mum.m4a — says Mum
-audio/robert.m4a — says Robert
-audio/chris.m4a — says Chris
-audio/yeah-daddy.m4a — says Yeah Daddy
-audio/yeah-mummy.m4a — says Yeah Mummy
-audio/yeah-bob.m4a — says Yeah Bob
-audio/yeah-christopher.m4a — says Yeah Christopher
-audio/whoo-whoo.m4a — says Whoo Whoo!
-audio/well-done.m4a — says Well done
+audio/dad.mp3 — says Dad
+audio/mum.mp3 — says Mum
+audio/robert.mp3 — says Robert
+audio/chris.mp3 — says Chris
+audio/yeah-daddy.mp3 — says Yeah Daddy
+audio/yeah-mummy.mp3 — says Yeah Mummy
+audio/yeah-bob.mp3 — says Yeah Bob
+audio/yeah-christopher.mp3 — says Yeah Christopher
+audio/whoo-whoo.mp3 — says Whoo Whoo!
+audio/well-done.mp3 — says Well done
 Card taps play clips 1–4. Matches play clips 5–8. The win plays the Web Audio train whistle, then clip 9, then clip 10.
+
+The audio files are encoded directly in the HTML. There is a python tool embed_audio.py which did the required encoding of the html.
 
 Text-to-speech is kept only as a fallback, so if a clip ever fails to load the game is never silent. The Grown-ups panel still has a Voice list, Test voice, Reload voices, and a debug line for that fallback. Test voice plays the Chris clip.
 
 If you replace a clip, keep the same file name and the same folder. The game looks for that exact name.
 
-To get a true UK fallback voice, if it is ever needed:
-
-A11 and S24: Settings, General management, Text to speech, tap the gear next to Google or Samsung Text to Speech, Install voice data, English, United Kingdom, download a voice, then set Language to English, United Kingdom. Reopen the game, Grown-ups, Reload voices, then Test voice.
-MacBook: System Settings, Accessibility, Spoken Content, System voice, choose and download an English UK voice, then reopen the game and pick it.
 Show Yeah message
 Show Yeah message: on / off
 
@@ -128,16 +120,9 @@ The spoken Yeah is always spoken, in both settings. The setting is saved.
 Fullscreen / Kiosk
 Fullscreen button is in the header. Exit Fullscreen is in Grown-ups only.
 
-On the A11, tap it to hide the browser bar and Android buttons. To exit, come back to Grown-ups and tap Exit Fullscreen here. Swipe down from the top also works.
+Tap it to hide the browser bar and OS buttons. To exit, come back to Grown-ups and tap Exit Fullscreen here. Swipe down from the top also works.
 
 Exit is in Grown-ups only on purpose, so the player cannot exit kiosk by tapping a visible Exit button during play.
-
-Does not work on Mac or S24. Do not rely on Fullscreen on those devices. Use them for testing and checking only, not for kiosk play.
-
-Number of cards
-Always 8 cards. Four pairs, the full family game. In portrait this is two columns and four rows. In landscape this is four columns and two rows.
-
-The 4-card variant was removed. There is no 4 / 8 cards setting in Grown-ups any more.
 
 How to run it on each device
 Samsung Galaxy Tab A11

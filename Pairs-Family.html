@@ -67,7 +67,7 @@ button{font:inherit}
 <div id="board"></div>
 <div id="cheer"><div id="cheerTrain">🚂</div><div id="cheerText">Yeah Daddy!</div></div><div id="win"><div>Whoo Whoo!<br>Well done!</div><div style="font-size:20px;font-weight:700;opacity:.9">New game starting...</div><button class="btn" id="winbtn" style="font-size:28px;padding:18px 32px">Play again</button></div>
 <div id="set">
-  <h2>Grown-ups</h2><button class="btn" id="closeTop">Back to game</button><p style='font-size:15px;margin:-8px 0 0;opacity:.85'>Opened by holding the Grown-ups button, or tapping it 3 times quickly.</p>
+  <h2>Grown-ups</h2><p id="version" style='font-size:15px;margin:-8px 0 0;opacity:.85'>Pairs v1.0.0</p><button class="btn" id="closeTop">Back to game</button><p style='font-size:15px;margin:-8px 0 0;opacity:.85'>Opened by holding the Grown-ups button, or tapping it 3 times quickly.</p>
   <div class="row"><button class="btn" id="sndbtn">Sound: on</button></div>
   <div style="display:flex;flex-direction:column;gap:8px;width:100%">
     <label for="voiceSel" style="font-size:18px;font-weight:700">Voice: English UK</label>
@@ -90,6 +90,8 @@ button{font:inherit}
   ];
   var sound=true, cards=8, first=null, lock=false, matched=0, timer=null, actx=null, winTimer=null; // cards always 8 - full family
   var board=document.getElementById("board");
+  var VERSION="v1.0.0"; // bump this one line for each release
+  var vEl=document.getElementById("version"); if(vEl) vEl.textContent="Pairs "+VERSION;
 
   function beep(freqs){
     if(!sound) return;

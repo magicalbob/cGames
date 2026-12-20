@@ -1,0 +1,14 @@
+{
+  "name": "cgames",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Games for Chris - tests for the Pairs game",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "devDependencies": {
+    "@sinonjs/fake-timers": "^11.2.2",
+    "jsdom": "^24.1.3"
+  }
+}

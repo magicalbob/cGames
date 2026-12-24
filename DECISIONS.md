@@ -153,7 +153,7 @@ Status meanings:
 
 - Status: Implemented
 - Recorded: 2026-12-24
-- Context: The primary device is a Samsung  Galaxy Tab A11+. A phone
+- Context: The primary device is a Samsung Galaxy Tab A11+. A phone
   is used for testing and for showing people the game.
 - Decision: Deploy as static files on GitHub Pages. Install on the
   tablet from the steam-train icon. Show the release version in

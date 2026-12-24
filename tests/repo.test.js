@@ -44,6 +44,19 @@ test('the game is self-contained: no external scripts, styles or images', () => 
   assert.doesNotMatch(html, /\b(src|href)="https?:\/\//);
 });
 
+test('partner stats prototype is self-contained and clearly uses synthetic data', () => {
+  const stats = fs.readFileSync(path.join(ROOT, 'Stats-Partner.html'), 'utf8');
+  assert.match(stats, /Example data only/);
+  assert.match(stats, /synthetic examples/);
+  assert.match(stats, /First pick of each game/);
+  assert.match(stats, /First pick of a turn/);
+  assert.match(stats, /First pair completed/);
+  assert.match(stats, /Completion order/);
+  assert.match(stats, /Matched-turn rate/);
+  assert.doesNotMatch(stats, /\b(src|href)="https?:\/\//);
+  assert.doesNotMatch(stats, /localStorage|indexedDB|fetch\s*\(/i);
+});
+
 test('audio/ holds exactly the 10 expected clips, all real MP3 files', () => {
   const files = fs.readdirSync(path.join(ROOT, 'audio')).filter((f) => !f.startsWith('.')).sort();
   assert.deepEqual(files, AUDIO.map((n) => n + '.mp3').sort());

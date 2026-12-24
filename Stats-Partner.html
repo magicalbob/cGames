@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf1f7">
+<title>cGames Partner Stats — Prototype</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#eaf1f7;
+  --surface:#fff;
+  --ink:#18324b;
+  --muted:#52677b;
+  --line:#cbd8e4;
+  --blue:#28669b;
+  --blue-soft:#e2eff9;
+  --green:#28674c;
+  --green-soft:#e5f2e9;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);line-height:1.5}
+main{width:min(100%,1040px);margin:0 auto;padding:24px clamp(16px,4vw,36px) 40px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(28px,5vw,38px);line-height:1.15;margin-bottom:6px}
+h2{font-size:22px;line-height:1.25;margin-bottom:4px}
+h3{font-size:17px;margin-bottom:4px}
+.subtitle,.muted{color:var(--muted)}
+.subtitle{margin:0}
+.badge{flex:none;padding:7px 12px;border:1px solid #9ab8d0;border-radius:999px;background:var(--blue-soft);font-weight:700;color:#194d76}
+.notice{padding:16px 18px;margin:0 0 20px;border:2px solid #9ab8d0;border-radius:14px;background:var(--blue-soft)}
+.notice strong{display:block;margin-bottom:3px}
+.notice p{margin:0}
+.section{margin-top:22px}
+.section-intro{margin:0 0 14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 2px 8px rgba(24,50,75,.045)}
+.metric{font-size:clamp(30px,6vw,42px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;margin:10px 0 5px}
+.metric-label{font-weight:700}
+.small{font-size:14px;color:var(--muted);margin:0}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.comparison div{padding:10px 12px;border-radius:10px;background:#f2f6f9}
+.comparison strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.comparison span{font-size:13px;color:var(--muted)}
+.bar-list{display:grid;gap:12px;margin:16px 0 0;padding:0;list-style:none}
+.bar-row{display:grid;grid-template-columns:minmax(76px,110px) 1fr 36px;align-items:center;gap:10px}
+.bar-label{font-weight:650}
+.track{height:16px;border-radius:99px;background:#e8eef3;overflow:hidden}
+.bar{height:100%;border-radius:inherit;background:var(--blue)}
+.bar.green{background:var(--green)}
+.bar-value{text-align:right;font-weight:750;font-variant-numeric:tabular-nums}
+.chart-key{font-size:13px;color:var(--muted);margin:12px 0 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--muted);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+@media(max-width:620px){
+  main{padding-top:18px}
+  header{display:block}
+  .badge{display:inline-block;margin-top:12px}
+  .grid{grid-template-columns:1fr}
+  .card{padding:16px}
+  .bar-row{grid-template-columns:82px 1fr 32px;gap:8px}
+  th,td{padding:9px 6px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Partner stats</h1>
+      <p class="subtitle">A calm view of game use and patterns</p>
+    </div>
+    <span class="badge">Prototype</span>
+  </header>
+  <aside class="notice" aria-label="Prototype data notice">
+    <strong>Example data only</strong>
+    <p>These made-up numbers show how the stats could look. This page is not connected to a game, does not read or save data, and has no live account or mailbox.</p>
+  </aside>
+  <section class="section" aria-labelledby="overview-title">
+    <h2 id="overview-title">Last 28 days</h2>
+    <p class="section-intro">Synthetic example period. A game is complete when all four relationships are matched.</p>
+    <div class="grid">
+      <article class="card">
+        <h3>Completed games</h3>
+        <p class="metric">46</p>
+        <p class="small">Example games completed in this period</p>
+        <div class="comparison" aria-label="Completed games by 28-day period">
+          <div><strong>46</strong><span>Current 28 days</span></div>
+          <div><strong>39</strong><span>Previous 28 days</span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Matched-turn rate</h3>
+        <p class="metric">76%</p>
+        <p class="small">Matched turns divided by completed turns</p>
+        <div class="comparison" aria-label="Matched-turn rate and sample sizes">
+          <div><strong>315 / 413</strong><span>Current: matched / completed turns</span></div>
+          <div><strong>240 / 344</strong><span>Previous: matched / completed turns</span></div>
+        </div>
+        <p class="chart-key">Previous 28 days: 70% (rounded). Sample sizes are shown so rates have context.</p>
+      </article>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="activity-title">
+    <h2 id="activity-title">Use over time</h2>
+    <p class="section-intro">Completed games in each example week of the current 28-day period.</p>
+    <article class="card">
+      <h3>Completed games by week</h3>
+      <ul class="bar-list" aria-label="Completed games by week: week 1, 8; week 2, 10; week 3, 12; week 4, 16">
+        <li class="bar-row"><span class="bar-label">Week 1</span><span class="track"><span class="bar" style="display:block;width:50%"></span></span><span class="bar-value">8</span></li>
+        <li class="bar-row"><span class="bar-label">Week 2</span><span class="track"><span class="bar" style="display:block;width:62.5%"></span></span><span class="bar-value">10</span></li>
+        <li class="bar-row"><span class="bar-label">Week 3</span><span class="track"><span class="bar" style="display:block;width:75%"></span></span><span class="bar-value">12</span></li>
+        <li class="bar-row"><span class="bar-label">Week 4</span><span class="track"><span class="bar" style="display:block;width:100%"></span></span><span class="bar-value">16</span></li>
+      </ul>
+      <p class="chart-key">Example values only; each bar is scaled to the largest week shown.</p>
+    </article>
+  </section>
+  <section class="section" aria-labelledby="preference-title">
+    <h2 id="preference-title">Preference signals</h2>
+    <p class="section-intro">These use relationship only. Position, names, photos and location are not shown.</p>
+    <div class="grid">
+      <article class="card">
+        <h3>First pick of each game</h3>
+        <ul class="bar-list" aria-label="First picks of game: Dad 16, Mum 13, Brother 10, Self 7">
+          <li class="bar-row"><span class="bar-label">Dad</span><span class="track"><span class="bar green" style="display:block;width:100%"></span></span><span class="bar-value">16</span></li>
+          <li class="bar-row"><span class="bar-label">Mum</span><span class="track"><span class="bar green" style="display:block;width:81.25%"></span></span><span class="bar-value">13</span></li>
+          <li class="bar-row"><span class="bar-label">Brother</span><span class="track"><span class="bar green" style="display:block;width:62.5%"></span></span><span class="bar-value">10</span></li>
+          <li class="bar-row"><span class="bar-label">Self</span><span class="track"><span class="bar green" style="display:block;width:43.75%"></span></span><span class="bar-value">7</span></li>
+        </ul>
+        <p class="chart-key">Relationship selected first across 46 example games.</p>
+      </article>
+      <article class="card">
+        <h3>First pick of a turn</h3>
+        <ul class="bar-list" aria-label="First picks of turn: Dad 150, Mum 120, Brother 105, Self 90">
+          <li class="bar-row"><span class="bar-label">Dad</span><span class="track"><span class="bar green" style="display:block;width:100%"></span></span><span class="bar-value">150</span></li>
+          <li class="bar-row"><span class="bar-label">Mum</span><span class="track"><span class="bar green" style="display:block;width:80%"></span></span><span class="bar-value">120</span></li>
+          <li class="bar-row"><span class="bar-label">Brother</span><span class="track"><span class="bar green" style="display:block;width:70%"></span></span><span class="bar-value">105</span></li>
+          <li class="bar-row"><span class="bar-label">Self</span><span class="track"><span class="bar green" style="display:block;width:60%"></span></span><span class="bar-value">90</span></li>
+        </ul>
+        <p class="chart-key">Relationship selected first across 465 example turns, including incomplete turns.</p>
+      </article>
+      <article class="card">
+        <h3>First pair completed</h3>
+        <ul class="bar-list" aria-label="First pairs completed: Dad 15, Mum 13, Brother 10, Self 8">
+          <li class="bar-row"><span class="bar-label">Dad</span><span class="track"><span class="bar green" style="display:block;width:100%"></span></span><span class="bar-value">15</span></li>
+          <li class="bar-row"><span class="bar-label">Mum</span><span class="track"><span class="bar green" style="display:block;width:86.7%"></span></span><span class="bar-value">13</span></li>
+          <li class="bar-row"><span class="bar-label">Brother</span><span class="track"><span class="bar green" style="display:block;width:66.7%"></span></span><span class="bar-value">10</span></li>
+          <li class="bar-row"><span class="bar-label">Self</span><span class="track"><span class="bar green" style="display:block;width:53.3%"></span></span><span class="bar-value">8</span></li>
+        </ul>
+        <p class="chart-key">First relationship matched across 46 example games.</p>
+      </article>
+      <article class="card">
+        <h3>Completion order</h3>
+        <div class="table-wrap">
+          <table>
+            <caption class="small" style="caption-side:bottom;text-align:left;padding-top:10px">Example games by the order each relationship was matched.</caption>
+            <thead><tr><th scope="col">Relationship</th><th scope="col">1st</th><th scope="col">2nd</th><th scope="col">3rd</th><th scope="col">4th</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Dad</th><td>15</td><td>12</td><td>11</td><td>8</td></tr>
+              <tr><th scope="row">Mum</th><td>13</td><td>12</td><td>10</td><td>11</td></tr>
+              <tr><th scope="row">Brother</th><td>10</td><td>11</td><td>13</td><td>12</td></tr>
+              <tr><th scope="row">Self</th><td>8</td><td>11</td><td>12</td><td>15</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="change-title">
+    <h2 id="change-title">28-day comparison</h2>
+    <p class="section-intro">A period comparison with sample sizes, not a score or judgement.</p>
+    <article class="card table-wrap">
+      <table>
+        <thead><tr><th scope="col">Measure</th><th scope="col">Current 28 days</th><th scope="col">Previous 28 days</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Completed games</th><td>46</td><td>39</td></tr>
+          <tr><th scope="row">Matched turns</th><td>315</td><td>240</td></tr>
+          <tr><th scope="row">Completed turns</th><td>413</td><td>344</td></tr>
+          <tr><th scope="row">Matched-turn rate</th><td>76% (315 / 413)</td><td>70% (240 / 344)</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </section>
+  <footer>
+    <p><strong>Prototype only.</strong> The charts and figures above are synthetic examples. No network requests, tokens, browser storage, or real game events are used.</p>
+  </footer>
+</main>
+</body>
+</html>

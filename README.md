@@ -12,6 +12,8 @@ Current production file: Pairs-Family.html
 
 There is only one game file. Earlier Auto and ExternalAudio variants were removed. Auto-restart is in the main game.
 
+Partner stats prototype: Stats-Partner.html. It is a standalone visual mock-up using synthetic example data only; it is not connected to game events or storage.
+
 What it is
 Pairs shows a board of face-down cards. Each card has a steam train on the back. Chris likes trains, steam trains that go whoo whoo, so the train back and the train sound are part of the game, not just decoration.
 

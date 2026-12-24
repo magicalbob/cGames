@@ -18,8 +18,12 @@ Read README.md and DECISIONS.md before changing code.
 - A mismatch gets no reaction: no sound, no message, no animation
   beyond the cards flipping back after the agreed delay. We do not
   reward an unsuccessful match.
-- A match always speaks the Yeah message. The Grown-ups "Show Yeah"
-  toggle controls the written pop-up only, never the spoken message.
+- When sound is on, a match speaks the Yeah message, using the
+  recorded clip where one exists. The Grown-ups "Show Yeah" toggle
+  controls the written pop-up only and must never affect the spoken
+  message. When sound is off, the game makes no speech or sound at
+  all: no names, no Yeah, no win celebration. The written pop-up
+  still follows Show Yeah.
 - Recorded family voice clips are preferred. Text-to-speech is a
   fallback only and must not replace a recording that exists.
 - Timings such as mismatch flip-back and auto-restart are product

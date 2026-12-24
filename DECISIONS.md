@@ -12,6 +12,7 @@ Status meanings:
 
 - Implemented: in the current release.
 - Agreed: Agreed: decided, not yet implemented.
+- Adopted: decided, no need to implement.
 - Parked: discussed, not decided. Do not implement without a new
   decision entry.
 - Superseded: replaced by a later decision.
@@ -179,7 +180,7 @@ Status meanings:
 
 ## D011: Small changes, tests, human approval gates
 
-- Status: Implemented
+- Status: Adopted
 - Recorded: 2026-12-24
 - Context: Development is one human working with AI agents. Drift
   is the main risk: small plausible changes accumulating away from

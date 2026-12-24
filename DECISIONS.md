@@ -11,7 +11,7 @@ functional needs only.
 Status meanings:
 
 - Implemented: in the current release.
-- Agreed: Agreed: decided, not yet implemented.
+- Agreed: decided, not yet implemented.
 - Adopted: decided, no need to implement.
 - Parked: discussed, not decided. Do not implement without a new
   decision entry.

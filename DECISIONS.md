@@ -44,7 +44,7 @@ Status meanings:
 - Status: Implemented
 - Recorded: 2026-12-24, from v1.0.0 development
 - Context: The primary user cannot point to something or understand
-  others pointing, and has very few words. He can tap large buttons.
+  others pointing, and has very few words. Can tap large buttons.
 - Decision: Every interaction is a tap on a large target. Nothing
   requires pointing, hovering, dragging, keyboard use, reading, or
   understanding spoken instructions.

@@ -32,7 +32,7 @@ Status meanings:
 | D008 | One self-contained HTML file per app | Implemented |
 | D009 | Static deployment, installed icon, version in Grown-ups | Implemented |
 | D010 | Settings and fullscreen exit live in Grown-ups | Implemented |
-| D011 | Small changes, tests, human approval gates | Implemented |
+| D011 | Small changes, tests, human approval gates | Adopted |
 | D012 | Stats record relationship clicks only | Agreed |
 | D013 | D1 is a transitory mailbox, partner app is the store | Agreed |
 | D014 | Stats definitions fixed before collection starts | Agreed |

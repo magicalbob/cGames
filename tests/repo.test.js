@@ -44,17 +44,43 @@ test('the game is self-contained: no external scripts, styles or images', () => 
   assert.doesNotMatch(html, /\b(src|href)="https?:\/\//);
 });
 
-test('partner stats prototype is self-contained and clearly uses synthetic data', () => {
+test('partner stats app reads live data from its local store and has no synthetic demo data', () => {
   const stats = fs.readFileSync(path.join(ROOT, 'Stats-Partner.html'), 'utf8');
-  assert.match(stats, /Example data only/);
-  assert.match(stats, /synthetic examples/);
+  assert.match(stats, /indexedDB\.open/);
+  assert.match(stats, /cgames-partner-stats/);
+  assert.match(stats, /\/claim/);
+  assert.match(stats, /\/ack/);
+  assert.match(stats, /cgames-stats-backup-v1/);
   assert.match(stats, /First pick of each game/);
   assert.match(stats, /First pick of a turn/);
   assert.match(stats, /First pair completed/);
   assert.match(stats, /Completion order/);
   assert.match(stats, /Matched-turn rate/);
   assert.doesNotMatch(stats, /\b(src|href)="https?:\/\//);
-  assert.doesNotMatch(stats, /localStorage|indexedDB|fetch\s*\(/i);
+  assert.doesNotMatch(stats, /Example data only|synthetic example|example values/i);
+});
+
+test('game stats are opt-in, use an IndexedDB outbox and store relationship identifiers', () => {
+  assert.match(html, /cgames-stats-outbox/);
+  assert.match(html, /cgames_stats_write_token/);
+  const recordStats = html.match(/function recordStatsClick\(card\)\{([\s\S]*?)\n  \}/);
+  assert.ok(recordStats, 'stats click recorder is present');
+  assert.match(html, /Dad:"dad",Mum:"mum",Robert:"brother",Chris:"self"/);
+  assert.match(html, /game:"pairs-family",gameId:event\.gameId,turn:event\.turn,pick:event\.pick,relationship:event\.relationship/);
+  assert.match(html, /if\(!settings\.url\|\|!settings\.token\) return/);
+  assert.doesNotMatch(recordStats[1], /\b(label|name|photo|position|location)\s*:/i);
+});
+
+test('Cloudflare mailbox schema contains only the agreed event fields', () => {
+  const migration = fs.readFileSync(path.join(ROOT, 'stats-worker/migrations/0001_init.sql'), 'utf8');
+  assert.match(migration, /event_id TEXT PRIMARY KEY/);
+  assert.match(migration, /sequence_number INTEGER NOT NULL/);
+  assert.match(migration, /occurred_at TEXT NOT NULL/);
+  assert.match(migration, /game_id TEXT NOT NULL/);
+  assert.match(migration, /turn_number INTEGER NOT NULL/);
+  assert.match(migration, /pick INTEGER NOT NULL CHECK \(pick IN \(0, 1, 2\)\)/);
+  assert.match(migration, /relationship TEXT NOT NULL CHECK \(relationship IN \('dad', 'mum', 'brother', 'self'\)\)/);
+  assert.doesNotMatch(migration, /name|photo|position|location|ip_address/i);
 });
 
 test('audio/ holds exactly the 10 expected clips, all real MP3 files', () => {

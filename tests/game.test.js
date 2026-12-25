@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { LABELS, TAP_CLIP, YEAH_CLIP, YEAH_TEXT, clipUrl, loadGame } = require('./helpers');
+const { LABELS, TAP_CLIP, YEAH_CLIP, YEAH_TEXT, clipUrl, createFakeIndexedDB, loadGame } = require('./helpers');
 
 test('page loads without script errors', () => {
   const g = loadGame();
@@ -58,6 +58,44 @@ test('tapping the same card twice does nothing the second time', () => {
   g.click(card);
   assert.equal(g.played.length, 1);
   assert.ok(g.isUp(card) && !g.isDone(card));
+});
+
+test('stats are opt-in and retry the same outbox event until the mailbox accepts it', async () => {
+  const indexedDB = createFakeIndexedDB();
+  const uploads = [];
+  let failUpload = true;
+  const g = loadGame({
+    storage: {
+      cgames_stats_endpoint: 'https://stats.example',
+      cgames_stats_write_token: 'device-token',
+    },
+    indexedDB,
+    fetch: async (url, options) => {
+      uploads.push({ url, events: JSON.parse(options.body).events });
+      return failUpload ? { ok: false, status: 503 } : { ok: true, status: 200 };
+    },
+  });
+  const [card] = g.cards();
+  g.click(card);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(uploads.length, 1);
+  assert.equal(uploads[0].events[0].relationship, { Dad: 'dad', Mum: 'mum', Robert: 'brother', Chris: 'self' }[g.label(card)]);
+  assert.equal(uploads[0].events[0].pick, 1);
+  assert.equal(uploads[0].events[0].turn, 1);
+  assert.equal(indexedDB.records('cgames-stats-outbox', 'outbox').length, 1);
+
+  failUpload = false;
+  g.click(card);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(uploads.length, 2);
+  assert.equal(uploads[1].events.length, 2);
+  assert.equal(uploads[1].events[0].eventId, uploads[0].events[0].eventId);
+  assert.equal(uploads[1].events[1].pick, 0);
+  assert.deepEqual(
+    Object.keys(uploads[1].events[0]).sort(),
+    ['eventId', 'sequence', 'timestamp', 'game', 'gameId', 'turn', 'pick', 'relationship'].sort(),
+  );
+  assert.equal(indexedDB.records('cgames-stats-outbox', 'outbox').length, 0);
 });
 
 for (const label of LABELS) {

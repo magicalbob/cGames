@@ -4,13 +4,30 @@ Games for my son with learning difficulties, for playing on his tablet.
 The first one is Pairs. A calm, touch-first matching game for one player. Other features and facilities can be added over time.
 
 Pairs
-Version: v1.0.0, shown at the top of the Grown-ups panel.
+Version: v1.1.0, shown at the top of the Grown-ups panel.
 
 It works on a Samsung Galaxy Tab A11 tablet, a Samsung Galaxy S24 phone, an iPad (7th generation) and a MacBook. The A11 is the main device. Fullscreen has been tested working on the A11, the S24 and the MacBook.
 
 Current production file: Pairs-Family.html
 
 There is only one game file. Earlier Auto and ExternalAudio variants were removed. Auto-restart is in the main game.
+
+Partner stats app: [Stats-Partner.html](https://magicalbob.github.io/cGames/Stats-Partner.html). It reads real events from its own IndexedDB store, downloads from the Cloudflare mailbox, and includes local JSON backup export/import. Stats are opt-in: enter the mailbox URL and write token in Grown-ups on the game device. The partner URL and token go in the partner app. Tokens are stored only in local browser storage.
+
+Stats deployment
+----------------
+
+The static game and partner app are served from GitHub Pages. The mailbox Worker and D1 migration are in `stats-worker/`. The Worker is not deployed by GitHub Pages; a Cloudflare account must be configured before real stats can sync.
+
+Run the Wrangler commands from `stats-worker/`.
+
+1. Create a Cloudflare D1 database named `cgames-stats` with `npx wrangler d1 create cgames-stats`, then copy the returned database ID into `wrangler.toml`.
+2. From `stats-worker/`, apply the migration with `npx wrangler d1 migrations apply cgames-stats --remote`.
+3. Generate two different random 32-byte tokens on a trusted device, for example with `openssl rand -hex 32`. Keep the raw write and partner tokens in a password manager; never put them in this repository. For each token, calculate its SHA-256 hash locally with a trusted password manager or a local SHA-256 tool, then set the Worker secrets `WRITE_TOKEN_HASH` and `PARTNER_TOKEN_HASH` with `npx wrangler secret put`. The Worker compares hashes and never stores raw tokens.
+4. Deploy the Worker with `npx wrangler deploy`. Its URL is the mailbox URL for both apps; its CORS origin is configured for `https://magicalbob.github.io`.
+5. On the game device, enter the Worker URL and raw write token in Grown-ups. On the same browser and installed partner-app URL, enter the Worker URL and raw partner token, then choose Download new events.
+
+The first partner browser to connect claims the mailbox. Do not copy its browser storage or open the partner app on another device. For a deliberate store move, first back up the local events and then reset `mailbox_state.store_id` in D1 before the new store claims it. The exported JSON backs up event data but intentionally does not copy the mailbox claim ID. Export backups regularly; the partner IndexedDB is the permanent store. Each successful sync saves events in the partner store before acknowledging them for deletion from D1.
 
 What it is
 Pairs shows a board of face-down cards. Each card has a steam train on the back. Chris likes trains, steam trains that go whoo whoo, so the train back and the train sound are part of the game, not just decoration.
@@ -63,7 +80,7 @@ Fullscreen: makes the game cover the whole screen. Exit fullscreen is in the Gro
 New game: shuffles the cards and starts again.
 Grown-ups: labelled Grown-ups with a gear. Opens the Grown-ups panel. Hold it for about 0.8 seconds, or tap it 3 times quickly. The triple tap is the backup for Samsung phones where a long press opens the browser menu instead. While you hold it, the button turns yellow so you can see it working. This stops it being opened by accident during play.
 Grown-ups panel
-The version number, currently Pairs v1.0.0, is shown at the top of the panel.
+The version number, currently Pairs v1.1.0, is shown at the top of the panel.
 
 Tap Back to game to return. There is a Back to game button at the top of the panel, the panel scrolls, and a sticky Back to game button at the bottom. Returning starts a new game, so the new settings apply at once.
 
@@ -212,6 +229,10 @@ Note: a green Actions run may still show 1 warning annotation from the checkout 
 Files
 cGames/
   Pairs-Family.html
+  Stats-Partner.html
+  stats-worker/
+    src/index.mjs
+    migrations/0001_init.sql
   manifest.json
   icon-192.png
   icon-512.png
@@ -239,7 +260,7 @@ cGames/
   Robert.jpeg
   README.md
   LICENSE
-Pairs-Family.html: the whole game, one file, currently v1.0.0. Auto-restart about 5 seconds after a win, Play again / New Game also works. The family photos are embedded in the HTML file as JPEG data. Mum's voice clips are embedded as MP3 data. The pictures are not emoji characters. The card backs are a cartoon steam train drawn in the file.
+Pairs-Family.html: the whole game, one file, currently v1.1.0. Auto-restart about 5 seconds after a win, Play again / New Game also works. The family photos are embedded in the HTML file as JPEG data. Mum's voice clips are embedded as MP3 data. The pictures are not emoji characters. The card backs are a cartoon steam train drawn in the file.
 manifest.json, icon-192.png, icon-512.png, apple-touch-icon.png: steam train launch icon for Add to Home screen from GitHub Pages. File names are lower-case. Chrome needs these next to the HTML on the https site to show the custom icon.
 audio/: the 10 Mum voice source clips listed above, in a folder called audio, at the same level as the HTML file. Source for embed_audio.py. Not needed at play time, because the clips are embedded in the HTML. Do not rename them with capitals or spaces.
 embed_audio.py: Python tool that encodes the audio/*.mp3 files into Pairs-Family.html. Re-run it after changing a clip.

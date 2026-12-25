@@ -33,10 +33,10 @@ Status meanings:
 | D009 | Static deployment, installed icon, version in Grown-ups | Implemented |
 | D010 | Settings and fullscreen exit live in Grown-ups | Implemented |
 | D011 | Small changes, tests, human approval gates | Adopted |
-| D012 | Stats record relationship clicks only | Agreed |
-| D013 | D1 is a transitory mailbox, partner app is the store | Agreed |
-| D014 | Stats definitions fixed before collection starts | Agreed |
-| D015 | Tokens on device, never in the repo | Agreed |
+| D012 | Stats record relationship clicks only | Implemented |
+| D013 | D1 is a transitory mailbox, partner app is the store | Implemented |
+| D014 | Stats definitions fixed before collection starts | Implemented |
+| D015 | Tokens on device, never in the repo | Implemented |
 | D016 | GNU GPL v3.0 licence | Implemented |
 
 ## D001: Tap-first interaction, no pointing or reading
@@ -196,7 +196,7 @@ Status meanings:
 
 ## D012: Stats record relationship clicks only
 
-- Status: Agreed, not yet implemented
+- Status: Implemented
 - Recorded: 2026-12-24
 - Context: The purpose of stats is to see that the game is used,
   when it is used, success rates, improvement over time, and
@@ -208,13 +208,16 @@ Status meanings:
 - Consequences: Preference is read over many shuffled games, since
   position is deliberately not recorded. Test-device taps stay out
   because upload is enabled only where a token has been entered.
+- Implementation: Pairs stores only relationship identifiers in an
+  IndexedDB outbox when a mailbox URL and write token are present.
+  The partner app stores raw events in its own IndexedDB database.
 - Revisit when: A specific question cannot be answered from
   relationship clicks, and the extra data is justified in writing
   here first.
 
 ## D013: D1 is a transitory mailbox, partner app is the store
 
-- Status: Agreed, not yet implemented
+- Status: Implemented
 - Recorded: 2026-12-24
 - Context: Delivery must be as good as guaranteed and free, but
   there is no need for a permanent cloud database of a vulnerable
@@ -230,12 +233,16 @@ Status meanings:
   The partner app must always be launched from the same icon, on
   the same device, at the same URL. Its store needs export and
   import backup, because permanent is in quotes.
+- Implementation: The Worker inserts events idempotently and keeps
+  them until the partner app commits them locally and acknowledges
+  their IDs. The partner app exports/imports event backups without
+  copying its mailbox claim ID.
 - Revisit when: The partner store moves device, which is a
   deliberate claim reset, or a second permanent store is wanted.
 
 ## D014: Stats definitions fixed before collection starts
 
-- Status: Agreed, not yet implemented
+- Status: Implemented
 - Recorded: 2026-12-24
 - Context: Definitions invented after data arrives invite
   self-deception, and some data cannot be backfilled.
@@ -250,12 +257,15 @@ Status meanings:
 - Consequences: Incomplete turns count for usage and preference but
   not for success. Raw clicks are kept so definitions can be
   recomputed, but changes to definitions are recorded here.
+- Implementation: The partner app derives the agreed turn, game,
+  preference and rolling-period measures from the event fields.
+  Period boundaries use UTC timestamps.
 - Revisit when: A definition is shown to mislead, with the old
   definition kept visible for comparison.
 
 ## D015: Tokens on device, never in the repo
 
-- Status: Agreed, not yet implemented
+- Status: Implemented
 - Recorded: 2026-12-24
 - Context: The game is public on GitHub Pages, so anything in the
   HTML is public. The stats endpoint must still reject strangers.
@@ -264,6 +274,10 @@ Status meanings:
   locally on the device, hashed on the Worker. No secret, token or
   personal detail is ever committed to this repo.
 - Consequences: Setting up a new device is a manual step. Accepted.
+- Implementation: The game and partner app keep their respective
+  raw tokens in local browser storage. The Worker receives only
+  SHA-256 token hashes as Cloudflare secrets and hashes credentials
+  before comparison.
 - Revisit when: A second uploading device is genuinely needed.
 
 ## D016: GNU GPL v3.0 licence

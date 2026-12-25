@@ -67,7 +67,7 @@ button{font:inherit}
 <div id="board"></div>
 <div id="cheer"><div id="cheerTrain">🚂</div><div id="cheerText">Yeah Daddy!</div></div><div id="win"><div>Whoo Whoo!<br>Well done!</div><div style="font-size:20px;font-weight:700;opacity:.9">New game starting...</div><button class="btn" id="winbtn" style="font-size:28px;padding:18px 32px">Play again</button></div>
 <div id="set">
-  <h2>Grown-ups</h2><p id="version" style='font-size:15px;margin:-8px 0 0;opacity:.85'>Pairs v1.0.0</p><button class="btn" id="closeTop">Back to game</button><p style='font-size:15px;margin:-8px 0 0;opacity:.85'>Opened by holding the Grown-ups button, or tapping it 3 times quickly.</p>
+  <h2>Grown-ups</h2><p id="version" style='font-size:15px;margin:-8px 0 0;opacity:.85'>Pairs v1.1.0</p><button class="btn" id="closeTop">Back to game</button><p style='font-size:15px;margin:-8px 0 0;opacity:.85'>Opened by holding the Grown-ups button, or tapping it 3 times quickly.</p>
   <div class="row"><button class="btn" id="sndbtn">Sound: on</button></div>
   <div style="display:flex;flex-direction:column;gap:8px;width:100%">
     <label for="voiceSel" style="font-size:18px;font-weight:700">Voice: English UK</label>
@@ -78,6 +78,15 @@ button{font:inherit}
     <p style="font-size:15px;margin:0;opacity:.85">On the A11, use Settings, General management, Text to speech, Language English United Kingdom, for the best UK voice. On MacBook, use System Settings, Accessibility, Spoken Content, System voice English UK.</p>
   </div>
   <div style="display:flex;flex-direction:column;gap:8px;width:100%"><button class="btn" id="yeahTextBtn">Show Yeah message: on</button><p style="font-size:15px;margin:0;opacity:.85">Yeah Daddy, Yeah Mummy, Yeah Bob, Yeah Christopher are always spoken. This only turns the written pop-up on or off.</p></div>
+  <div style="display:flex;flex-direction:column;gap:8px;width:100%">
+    <label for="statsEndpoint" style="font-size:18px;font-weight:700">Stats mailbox URL</label>
+    <input id="statsEndpoint" type="url" autocomplete="url" style="font-size:18px;padding:12px;border-radius:12px;width:100%">
+    <label for="statsWriteToken" style="font-size:18px;font-weight:700">Stats write token</label>
+    <input id="statsWriteToken" type="password" autocomplete="off" style="font-size:18px;padding:12px;border-radius:12px;width:100%">
+    <button class="btn" id="saveStats">Save stats settings</button>
+    <p id="statsStatus" role="status" style="font-size:15px;margin:0;opacity:.85">Stats are off until a mailbox URL and write token are saved.</p>
+    <p style="font-size:15px;margin:0;opacity:.85">Only relationship clicks are recorded. The URL and token stay on this device. Leave both blank to turn collection off.</p>
+  </div>
   <div style="display:flex;flex-direction:column;gap:8px;width:100%"><button class="btn" id="exitFs" style="background:#0d2444">Exit Fullscreen</button><p style="font-size:15px;margin:0;opacity:.85">Fullscreen works on the Samsung Galaxy Tab A11. It does not work on Mac or S24. Exit is here in Grown-ups only, so the player cannot leave fullscreen by accident during play.</p></div><button class="btn" id="close">Back to game</button>
 </div>
 <script>
@@ -90,7 +99,7 @@ button{font:inherit}
   ];
   var sound=true, cards=8, first=null, lock=false, matched=0, timer=null, actx=null, winTimer=null; // cards always 8 - full family
   var board=document.getElementById("board");
-  var VERSION="v1.0.0"; // bump this one line for each release
+  var VERSION="v1.1.0"; // bump this one line for each release
   var vEl=document.getElementById("version"); if(vEl) vEl.textContent="Pairs "+VERSION;
 
   function beep(freqs){
@@ -329,7 +338,103 @@ function playPhrase(key, onDone){
   }
   function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 
+  var statsDbPromise=null, statsUploading=false, statsUploadRequested=false, statsGameId="", statsTurn=1, statsPick=0;
+  function makeUuid(){
+    if(window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    var bytes=new Uint8Array(16); window.crypto.getRandomValues(bytes);
+    bytes[6]=(bytes[6]&15)|64; bytes[8]=(bytes[8]&63)|128;
+    var hex=Array.from(bytes,function(b){return b.toString(16).padStart(2,"0");}).join("");
+    return hex.slice(0,8)+"-"+hex.slice(8,12)+"-"+hex.slice(12,16)+"-"+hex.slice(16,20)+"-"+hex.slice(20);
+  }
+  function statsSettings(){
+    try{return {url:localStorage.getItem("cgames_stats_endpoint")||"",token:localStorage.getItem("cgames_stats_write_token")||""};}
+    catch(e){statsMessage("Stats settings could not be read on this device. "+e.message);return {url:"",token:""};}
+  }
+  function statsMessage(text){
+    var el=document.getElementById("statsStatus"); if(el) el.textContent=text;
+  }
+  function openStatsDb(){
+    if(!window.indexedDB) return Promise.reject(new Error("This browser does not support local stats storage."));
+    if(statsDbPromise) return statsDbPromise;
+    statsDbPromise=new Promise(function(resolve,reject){
+      var request=window.indexedDB.open("cgames-stats-outbox",1);
+      request.onupgradeneeded=function(){
+        var db=request.result;
+        if(!db.objectStoreNames.contains("outbox")) db.createObjectStore("outbox",{keyPath:"eventId"});
+        if(!db.objectStoreNames.contains("meta")) db.createObjectStore("meta",{keyPath:"key"});
+      };
+      request.onsuccess=function(){resolve(request.result);};
+      request.onerror=function(){statsDbPromise=null;reject(request.error||new Error("Could not open local stats storage."));};
+    });
+    return statsDbPromise;
+  }
+  function enqueueStats(event){
+    return openStatsDb().then(function(db){return new Promise(function(resolve,reject){
+      var tx=db.transaction(["outbox","meta"],"readwrite"), meta=tx.objectStore("meta"), request=meta.get("sequence"), saved=null;
+      request.onsuccess=function(){
+        var sequence=(request.result?request.result.value:0)+1;
+        saved={eventId:makeUuid(),sequence:sequence,timestamp:event.timestamp,game:"pairs-family",gameId:event.gameId,turn:event.turn,pick:event.pick,relationship:event.relationship};
+        tx.objectStore("outbox").put(saved); meta.put({key:"sequence",value:sequence});
+      };
+      tx.oncomplete=function(){resolve(saved);};
+      tx.onerror=function(){reject(tx.error||new Error("Could not save a stats event locally."));};
+      tx.onabort=function(){reject(tx.error||new Error("Could not save a stats event locally."));};
+    });});
+  }
+  function readStatsOutbox(){
+    return openStatsDb().then(function(db){return new Promise(function(resolve,reject){
+      var tx=db.transaction("outbox","readonly"), request=tx.objectStore("outbox").getAll();
+      request.onsuccess=function(){resolve(request.result||[]);};
+      request.onerror=function(){reject(request.error||new Error("Could not read the stats outbox."));};
+    });});
+  }
+  function removeStatsOutbox(events){
+    return openStatsDb().then(function(db){return new Promise(function(resolve,reject){
+      var tx=db.transaction("outbox","readwrite"), store=tx.objectStore("outbox");
+      events.forEach(function(event){store.delete(event.eventId);});
+      tx.oncomplete=resolve;
+      tx.onerror=function(){reject(tx.error||new Error("Could not clear uploaded stats events."));};
+      tx.onabort=function(){reject(tx.error||new Error("Could not clear uploaded stats events."));};
+    });});
+  }
+  function uploadStats(){
+    var settings=statsSettings();
+    if(!settings.url||!settings.token) return;
+    statsUploadRequested=true;
+    if(statsUploading) return;
+    statsUploading=true;
+    (async function(){
+      try{
+        while(statsUploadRequested){
+          statsUploadRequested=false;
+          var all=await readStatsOutbox(), batch=all.slice(0,100);
+          if(!batch.length){statsMessage("Stats are on. No unsent clicks.");break;}
+          var response=await fetch(settings.url.replace(/\/$/,"")+"/events",{
+            method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+settings.token},
+            body:JSON.stringify({events:batch})
+          });
+          if(!response.ok) throw new Error("Mailbox upload failed ("+response.status+"). Events remain saved on this device.");
+          await removeStatsOutbox(batch);
+          statsMessage("Stats are on. Clicks are safely queued for the partner app.");
+          if(all.length>batch.length) statsUploadRequested=true;
+        }
+      }catch(e){statsMessage("Stats upload could not finish. Events remain saved on this device. "+e.message);}
+      finally{statsUploading=false;if(statsUploadRequested) uploadStats();}
+    })();
+  }
+  function recordStatsClick(card){
+    var settings=statsSettings();
+    if(!settings.url||!settings.token) return;
+    var eligible=!lock&&!card.classList.contains("up")&&!card.classList.contains("done");
+    var pick=eligible?(statsPick===0?1:2):0, turn=statsTurn;
+    if(eligible){if(pick===1) statsPick=1; else {statsPick=0;statsTurn++;}}
+    var labels={Dad:"dad",Mum:"mum",Robert:"brother",Chris:"self"};
+    enqueueStats({timestamp:new Date().toISOString(),gameId:statsGameId,turn:turn,pick:pick,relationship:labels[card._d.it.label]})
+      .then(uploadStats)
+      .catch(function(e){statsMessage("Stats could not be saved on this device. "+e.message);});
+  }
   function newGame(){
+    statsGameId=makeUuid();statsTurn=1;statsPick=0;
     clearTimeout(timer); clearTimeout(winTimer); winTimer=null; first=null; lock=false; matched=0;
     document.getElementById("win").classList.remove("show");
     var n=cards/2, deck=[];
@@ -347,6 +452,7 @@ function playPhrase(key, onDone){
     });
   }
   function tap(b){
+    recordStatsClick(b);
     try{ if(actx && actx.state==='suspended') actx.resume(); }catch(e){}
     try{ if(window.speechSynthesis && window.speechSynthesis.paused) window.speechSynthesis.resume(); }catch(e){}
     if(lock||b.classList.contains("up")||b.classList.contains("done")) return;
@@ -372,6 +478,23 @@ function playPhrase(key, onDone){
   document.getElementById("again").addEventListener("click",newGame);
   document.getElementById("winbtn").addEventListener("click",newGame);
 
+  var statsEndpoint=document.getElementById("statsEndpoint"), statsWriteToken=document.getElementById("statsWriteToken");
+  var savedStats=statsSettings(); statsEndpoint.value=savedStats.url; statsWriteToken.value=savedStats.token;
+  if(savedStats.url&&savedStats.token){statsMessage("Stats are on. Uploading any saved clicks.");uploadStats();}
+  document.getElementById("saveStats").addEventListener("click",function(){
+    var endpoint=statsEndpoint.value.trim(), token=statsWriteToken.value.trim();
+    if(endpoint){
+      try{var parsed=new URL(endpoint);if(parsed.protocol!=="https:") throw new Error("Use an HTTPS mailbox URL.");endpoint=parsed.href.replace(/\/$/,"");}
+      catch(e){statsMessage(e.message||"Enter a valid HTTPS mailbox URL.");return;}
+    }
+    if((endpoint&&!token)||(!endpoint&&token)){statsMessage("Enter both the mailbox URL and token, or leave both blank.");return;}
+    try{
+      if(endpoint){localStorage.setItem("cgames_stats_endpoint",endpoint);localStorage.setItem("cgames_stats_write_token",token);}
+      else {localStorage.removeItem("cgames_stats_endpoint");localStorage.removeItem("cgames_stats_write_token");}
+      statsMessage(endpoint?"Stats enabled on this device.":"Stats are off. No new clicks will be recorded.");
+      if(endpoint) uploadStats();
+    }catch(e){statsMessage("Could not save stats settings on this device. "+e.message);}
+  });
   var set=document.getElementById("set"), hold=null, tapCount=0, tapTimer=null;
   var gear=document.getElementById("gear");
   function openSet(){set.classList.add("show"); gear.classList.remove("holding");}

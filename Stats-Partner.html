@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf1f7">
+<title>cGames Partner Stats</title>
+<style>
+:root{color-scheme:light;--page:#eaf1f7;--surface:#fff;--ink:#18324b;--muted:#52677b;--line:#cbd8e4;--blue:#28669b;--green:#28674c;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);line-height:1.5}main{width:min(100%,1040px);margin:0 auto;padding:24px clamp(16px,4vw,36px) 40px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(28px,5vw,38px);line-height:1.15;margin-bottom:6px}h2{font-size:22px;line-height:1.25;margin-bottom:4px}h3{font-size:17px;margin-bottom:4px}
+.subtitle,.muted{color:var(--muted)}.subtitle{margin:0}.badge{flex:none;padding:7px 12px;border:1px solid #9ab8d0;border-radius:999px;background:#e2eff9;font-weight:700;color:#194d76}
+.notice,.panel,.card{padding:16px 18px;margin:0 0 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.notice{border:2px solid #9ab8d0;background:#e2eff9}.notice strong{display:block;margin-bottom:3px}.notice p{margin:0}
+.panel h2,.card h3{margin-bottom:8px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}.settings label{display:block;font-weight:700}.settings input{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #91a9bc;border-radius:10px;font:inherit}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button{min-height:48px;padding:10px 16px;border:0;border-radius:10px;background:#28669b;color:#fff;font:700 16px system-ui;cursor:pointer}button.secondary{background:#40576c}.status{margin:12px 0 0;color:var(--muted)}.section{margin-top:22px}.section-intro{margin:0 0 14px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.metric{font-size:clamp(30px,6vw,42px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;margin:10px 0 5px}.small{font-size:14px;color:var(--muted);margin:0}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.comparison div{padding:10px 12px;border-radius:10px;background:#f2f6f9}.comparison strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}.comparison span{font-size:13px;color:var(--muted)}
+.bar-list{display:grid;gap:12px;margin:16px 0 0;padding:0;list-style:none}.bar-row{display:grid;grid-template-columns:minmax(76px,110px) 1fr 36px;align-items:center;gap:10px}.bar-label{font-weight:650}.track{height:16px;border-radius:99px;background:#e8eef3;overflow:hidden}.bar{height:100%;border-radius:inherit;background:var(--blue)}.bar.green{background:var(--green)}.bar-value{text-align:right;font-weight:750;font-variant-numeric:tabular-nums}.chart-key{font-size:13px;color:var(--muted);margin:12px 0 0}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right}th{font-size:13px;color:var(--muted);font-weight:700}th:first-child,td:first-child{text-align:left}tbody tr:last-child td{border-bottom:0}footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+@media(max-width:620px){main{padding-top:18px}header{display:block}.badge{display:inline-block;margin-top:12px}.grid,.settings{grid-template-columns:1fr}.bar-row{grid-template-columns:82px 1fr 32px;gap:8px}th,td{padding:9px 6px}}
+</style>
+</head>
+<body>
+<main>
+  <header><div><h1>Partner stats</h1><p class="subtitle">A calm view of game use and patterns</p></div><span class="badge">Private local store</span></header>
+  <aside class="notice" aria-label="Stats storage notice"><strong>Your partner device is the permanent store</strong><p>Events stay in this browser's IndexedDB. The mailbox is cleared only after events have been saved here and acknowledged. Export backups regularly.</p></aside>
+  <section class="panel" aria-labelledby="settings-title">
+    <h2 id="settings-title">Connect to the stats mailbox</h2>
+    <div class="settings">
+      <label for="endpoint">Mailbox URL<input id="endpoint" type="url" autocomplete="url" placeholder="https://your-worker.example"></label>
+      <label for="partnerToken">Partner token<input id="partnerToken" type="password" autocomplete="off"></label>
+    </div>
+    <div class="actions"><button id="saveSettings">Save connection</button><button id="sync" class="secondary">Download new events</button><button id="export" class="secondary">Export backup</button><button id="import" class="secondary">Import backup</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div>
+    <p id="status" class="status" role="status">No events saved yet. Add the mailbox URL and partner token to connect.</p>
+  </section>
+  <section class="section" aria-labelledby="overview-title">
+    <h2 id="overview-title">Last 28 days (UTC)</h2><p class="section-intro">A completed game has all four relationships matched. Matched-turn rate is matched turns divided by completed turns.</p>
+    <div class="grid">
+      <article class="card"><h3>Completed games</h3><p class="metric" id="completedMetric">—</p><p class="small">Completed in the current 28-day period</p><div class="comparison"><div><strong id="gamesCurrent">0</strong><span>Current 28 days</span></div><div><strong id="gamesPrevious">0</strong><span>Previous 28 days</span></div></div></article>
+      <article class="card"><h3>Matched-turn rate</h3><p class="metric" id="rateMetric">—</p><p class="small">Matched turns / completed turns</p><div class="comparison"><div><strong id="turnsCurrent">0 / 0</strong><span>Current: matched / completed</span></div><div><strong id="turnsPrevious">0 / 0</strong><span>Previous: matched / completed</span></div></div></article>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="activity-title"><h2 id="activity-title">Use over time</h2><p class="section-intro">Completed games in each of the last four seven-day UTC periods.</p><article class="card"><h3>Completed games by week</h3><ul id="weekly" class="bar-list"></ul><p class="chart-key">Bars are scaled to the largest week shown.</p></article></section>
+  <section class="section" aria-labelledby="preference-title"><h2 id="preference-title">Preference signals</h2><p class="section-intro">Relationships only. Card position, names, photos and location are not collected.</p><div class="grid">
+    <article class="card"><h3>First pick of each game</h3><ul id="firstGame" class="bar-list"></ul><p id="firstGameNote" class="chart-key"></p></article>
+    <article class="card"><h3>First pick of a turn</h3><ul id="firstTurn" class="bar-list"></ul><p id="firstTurnNote" class="chart-key"></p></article>
+    <article class="card"><h3>First pair completed</h3><ul id="firstPair" class="bar-list"></ul><p id="firstPairNote" class="chart-key"></p></article>
+    <article class="card"><h3>Completion order</h3><div class="table-wrap"><table><caption class="small" style="caption-side:bottom;text-align:left;padding-top:10px">Completed games only</caption><thead><tr><th scope="col">Relationship</th><th scope="col">1st</th><th scope="col">2nd</th><th scope="col">3rd</th><th scope="col">4th</th></tr></thead><tbody id="completionOrder"></tbody></table></div></article>
+  </div></section>
+  <section class="section" aria-labelledby="comparison-title"><h2 id="comparison-title">28-day comparison</h2><p class="section-intro">A period comparison with sample sizes, not a score or judgement.</p><article class="card table-wrap"><table><thead><tr><th scope="col">Measure</th><th scope="col">Current 28 days</th><th scope="col">Previous 28 days</th></tr></thead><tbody><tr><th scope="row">Completed games</th><td id="compareGamesCurrent">0</td><td id="compareGamesPrevious">0</td></tr><tr><th scope="row">Matched turns</th><td id="compareMatchedCurrent">0</td><td id="compareMatchedPrevious">0</td></tr><tr><th scope="row">Completed turns</th><td id="compareTurnsCurrent">0</td><td id="compareTurnsPrevious">0</td></tr><tr><th scope="row">Matched-turn rate</th><td id="compareRateCurrent">—</td><td id="compareRatePrevious">—</td></tr></tbody></table></article></section>
+  <footer><p>Raw relationship-click events are stored only in this browser's IndexedDB and in the temporary mailbox until acknowledged. Keep an exported backup somewhere safe. The partner token and mailbox URL are stored in this browser's local storage.</p></footer>
+</main>
+<script>
+(function(){
+  "use strict";
+  var LABELS={dad:"Dad",mum:"Mum",brother:"Brother",self:"Self"};
+  var RELATIONSHIPS=["dad","mum","brother","self"];
+  var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  var dbPromise=null, syncing=false;
+  var endpoint=document.getElementById("endpoint"), token=document.getElementById("partnerToken"), status=document.getElementById("status");
+  function setStatus(message){status.textContent=message;}
+  function uuid(){return crypto.randomUUID();}
+  function openDb(){
+    if(dbPromise) return dbPromise;
+    dbPromise=new Promise(function(resolve,reject){
+      var request=indexedDB.open("cgames-partner-stats",1);
+      request.onupgradeneeded=function(){
+        var db=request.result;
+        if(!db.objectStoreNames.contains("events")) db.createObjectStore("events",{keyPath:"eventId"});
+        if(!db.objectStoreNames.contains("meta")) db.createObjectStore("meta",{keyPath:"key"});
+      };
+      request.onsuccess=function(){resolve(request.result);};
+      request.onerror=function(){dbPromise=null;reject(request.error||new Error("Could not open the local stats store."));};
+    });
+    return dbPromise;
+  }
+  function transaction(db, stores, mode, work){
+    return new Promise(function(resolve,reject){
+      var tx=db.transaction(stores,mode), result;
+      try{result=work(tx);}catch(e){reject(e);return;}
+      tx.oncomplete=function(){resolve(result);};
+      tx.onerror=function(){reject(tx.error||new Error("The local stats transaction failed."));};
+      tx.onabort=function(){reject(tx.error||new Error("The local stats transaction was cancelled."));};
+    });
+  }
+  async function getAllEvents(){
+    var db=await openDb();
+    return new Promise(function(resolve,reject){
+      var tx=db.transaction("events","readonly"),request=tx.objectStore("events").getAll();
+      request.onsuccess=function(){resolve(request.result||[]);};
+      request.onerror=function(){reject(request.error||new Error("Could not read saved events."));};
+    });
+  }
+  async function getStoreId(db){
+    var storeId;
+    await transaction(db,"meta","readwrite",function(tx){
+      var store=tx.objectStore("meta"),request=store.get("storeId");
+      request.onsuccess=function(){storeId=request.result?request.result.value:uuid();if(!request.result)store.put({key:"storeId",value:storeId});};
+    });
+    return storeId;
+  }
+  function isEvent(event){
+    return event&&typeof event==="object"&&!Array.isArray(event)&&
+      UUID.test(event.eventId||"")&&Number.isSafeInteger(event.sequence)&&event.sequence>0&&
+      typeof event.timestamp==="string"&&Number.isFinite(Date.parse(event.timestamp))&&
+      event.game==="pairs-family"&&UUID.test(event.gameId||"")&&
+      Number.isSafeInteger(event.turn)&&event.turn>0&&[0,1,2].includes(event.pick)&&
+      RELATIONSHIPS.includes(event.relationship)&&
+      Object.keys(event).every(function(key){return ["eventId","sequence","timestamp","game","gameId","turn","pick","relationship"].includes(key);});
+  }
+  function config(){
+    var url=localStorage.getItem("cgames_stats_endpoint")||"", partnerToken=localStorage.getItem("cgames_stats_partner_token")||"";
+    if(!url||!partnerToken) throw new Error("Save both the mailbox URL and partner token first.");
+    return {url:url.replace(/\/$/,""),token:partnerToken};
+  }
+  async function api(url, options){
+    var response=await fetch(url,options), body;
+    try{body=await response.json();}catch(e){body={};}
+    if(!response.ok) throw new Error(body.error||("Mailbox request failed ("+response.status+")."));
+    return body;
+  }
+  async function sync(){
+    if(syncing)return;
+    syncing=true;document.getElementById("sync").disabled=true;
+    try{
+      var settings=config(),db=await openDb(),storeId=await getStoreId(db),base=settings.url;
+      setStatus("Connecting and confirming this browser's mailbox claim…");
+      await api(base+"/claim",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+settings.token},body:JSON.stringify({storeId:storeId})});
+      var downloaded=0,response;
+      do{
+        response=await api(base+"/events",{headers:{"authorization":"Bearer "+settings.token,"x-store-id":storeId}});
+        if(!Array.isArray(response.events)||!response.events.every(isEvent))throw new Error("Mailbox returned an invalid event list.");
+        if(response.events.length){
+          await transaction(db,"events","readwrite",function(tx){var store=tx.objectStore("events");response.events.forEach(function(event){store.put(event);});});
+          await api(base+"/ack",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+settings.token,"x-store-id":storeId},body:JSON.stringify({eventIds:response.events.map(function(event){return event.eventId;})})});
+          downloaded+=response.events.length;
+        }
+      }while(response.events.length===100);
+      var count=(await getAllEvents()).length;
+      setStatus(downloaded?("Saved "+downloaded+" new mailbox events here and acknowledged them. "+count+" events are in this browser."):("Mailbox is empty. "+count+" events are saved in this browser."));
+      await render();
+    }catch(e){setStatus("Sync could not finish. Events already saved here are safe; mailbox events remain available until acknowledged. "+e.message);}
+    finally{syncing=false;document.getElementById("sync").disabled=false;}
+  }
+  function periodStart(daysAgo,now){return now-daysAgo*86400000;}
+  function analyze(events,now){
+    var games=new Map();
+    events.forEach(function(event){
+      if(!games.has(event.gameId))games.set(event.gameId,{events:[],turns:new Map()});
+      var game=games.get(event.gameId);game.events.push(event);
+      if(event.pick===1||event.pick===2){
+        if(!game.turns.has(event.turn))game.turns.set(event.turn,{});
+        game.turns.get(event.turn)[event.pick===1?"first":"second"]=event;
+      }
+    });
+    var result={games:[],turns:[],firstTurns:[],allGames:[]};
+    games.forEach(function(game){
+      game.events.sort(function(a,b){return a.sequence-b.sequence;});
+      var gameInfo={id:game.events[0].gameId,first:game.events.find(function(e){return e.pick===1;}),matched:[],turns:[]};
+      game.turns.forEach(function(turn){
+        if(turn.first)result.firstTurns.push(turn.first);
+        if(!turn.first||!turn.second)return;
+        var completed={first:turn.first,second:turn.second,matched:turn.first.relationship===turn.second.relationship};
+        gameInfo.turns.push(completed);result.turns.push(completed);
+        if(completed.matched)gameInfo.matched.push(completed);
+      });
+      gameInfo.turns.sort(function(a,b){return a.first.sequence-b.first.sequence;});
+      gameInfo.matched.sort(function(a,b){return a.second.sequence-b.second.sequence;});
+      var completedPairs=new Set(gameInfo.matched.map(function(turn){return turn.first.relationship;}));
+      gameInfo.completion=completedPairs.size===4?gameInfo.matched.at(-1).second:null;
+      result.allGames.push(gameInfo);
+      if(gameInfo.first&&Date.parse(gameInfo.first.timestamp)>=periodStart(28,now))result.games.push(gameInfo);
+    });
+    result.current=periodStats(result.allGames,result.turns,result.firstTurns,0,28,now);
+    result.previous=periodStats(result.allGames,result.turns,result.firstTurns,28,56,now);
+    result.weeks=[];
+    for(var i=4;i>0;i--)result.weeks.push(periodStats(result.allGames,result.turns,result.firstTurns,i*7,(i-1)*7,now));
+    return result;
+  }
+  function inPeriod(event,from,to,now){var time=Date.parse(event.timestamp);return time>=periodStart(to,now)&&time<periodStart(from,now);}
+  function periodStats(games,turns,firstTurns,from,to,now){
+    var withinTurns=turns.filter(function(turn){return inPeriod(turn.second,from,to,now);});
+    var completedGames=games.filter(function(game){return game.completion&&inPeriod(game.completion,from,to,now);});
+    var firstPicks=games.filter(function(game){return game.first&&inPeriod(game.first,from,to,now);});
+    var firstPairs=games.filter(function(game){return game.matched.length&&inPeriod(game.matched[0].second,from,to,now);});
+    var completionOrder={dad:[0,0,0,0],mum:[0,0,0,0],brother:[0,0,0,0],self:[0,0,0,0]};
+    completedGames.forEach(function(game){game.matched.forEach(function(turn,index){completionOrder[turn.first.relationship][index]++;});});
+    var firstTurn={dad:0,mum:0,brother:0,self:0},firstGame={dad:0,mum:0,brother:0,self:0},firstPair={dad:0,mum:0,brother:0,self:0};
+    firstPicks.forEach(function(game){firstGame[game.first.relationship]++;});
+    firstTurns.filter(function(event){return inPeriod(event,from,to,now);}).forEach(function(event){firstTurn[event.relationship]++;});
+    firstPairs.forEach(function(game){firstPair[game.matched[0].first.relationship]++;});
+    return {games:completedGames.length,matched:withinTurns.filter(function(turn){return turn.matched;}).length,turns:withinTurns.length,firstGame:firstGame,firstTurn:firstTurn,firstPair:firstPair,completionOrder:completionOrder,completedGames:completedGames,firstPickCount:firstPicks.length,firstTurnCount:firstTurns.filter(function(event){return inPeriod(event,from,to,now);}).length,firstPairCount:firstPairs.length};
+  }
+  function barRows(counts,green){
+    var max=Math.max(1,...RELATIONSHIPS.map(function(key){return counts[key]||0;}));
+    return RELATIONSHIPS.map(function(key){var value=counts[key]||0,width=Math.round(value/max*100);return '<li class="bar-row"><span class="bar-label">'+LABELS[key]+'</span><span class="track"><span class="bar'+(green?' green':'')+'" style="display:block;width:'+width+'%"></span></span><span class="bar-value">'+value+'</span></li>';}).join("");
+  }
+  function rate(stats){return stats.turns?Math.round(stats.matched/stats.turns*100)+"% ("+stats.matched+" / "+stats.turns+")":"— (0 / 0)";}
+  function setText(id,value){document.getElementById(id).textContent=value;}
+  function renderStats(stats,previous){
+    setText(previous?"gamesPrevious":"gamesCurrent",stats.games);
+    setText(previous?"turnsPrevious":"turnsCurrent",stats.matched+" / "+stats.turns);
+    setText(previous?"compareGamesPrevious":"compareGamesCurrent",stats.games);
+    setText(previous?"compareMatchedPrevious":"compareMatchedCurrent",stats.matched);
+    setText(previous?"compareTurnsPrevious":"compareTurnsCurrent",stats.turns);
+    setText(previous?"compareRatePrevious":"compareRateCurrent",rate(stats));
+  }
+  async function render(){
+    var events=await getAllEvents(),now=Date.now(),data=analyze(events,now),current=data.current,previous=data.previous;
+    setText("completedMetric",current.games);setText("rateMetric",current.turns?Math.round(current.matched/current.turns*100)+"%":"—");
+    renderStats(current,false);renderStats(previous,true);
+    document.getElementById("weekly").innerHTML=data.weeks.map(function(week,index){var max=Math.max(1,...data.weeks.map(function(row){return row.games;}));return '<li class="bar-row"><span class="bar-label">Week '+(index+1)+'</span><span class="track"><span class="bar" style="display:block;width:'+Math.round(week.games/max*100)+'%"></span></span><span class="bar-value">'+week.games+'</span></li>';}).join("");
+    document.getElementById("firstGame").innerHTML=barRows(current.firstGame,true);
+    document.getElementById("firstTurn").innerHTML=barRows(current.firstTurn,true);
+    document.getElementById("firstPair").innerHTML=barRows(current.firstPair,true);
+    setText("firstGameNote","Relationship selected first across "+current.firstPickCount+" games in this period.");
+    setText("firstTurnNote","Relationship selected first across "+current.firstTurnCount+" completed or incomplete turns.");
+    setText("firstPairNote","First relationship matched across "+current.firstPairCount+" games with a match.");
+    document.getElementById("completionOrder").innerHTML=RELATIONSHIPS.map(function(key){return '<tr><th scope="row">'+LABELS[key]+"</th>"+current.completionOrder[key].map(function(value){return "<td>"+value+"</td>";}).join("")+"</tr>";}).join("");
+    setText("compareGamesCurrent",current.games);setText("compareGamesPrevious",previous.games);
+  }
+  document.getElementById("saveSettings").addEventListener("click",function(){
+    var url=endpoint.value.trim(),partnerToken=token.value.trim();
+    if((url&&!partnerToken)||(!url&&partnerToken)){setStatus("Enter both the mailbox URL and partner token, or leave both blank.");return;}
+    if(url){try{var parsed=new URL(url);if(parsed.protocol!=="https:")throw new Error("Use an HTTPS mailbox URL.");url=parsed.href.replace(/\/$/,"");}catch(e){setStatus(e.message||"Enter a valid HTTPS mailbox URL.");return;}}
+    try{
+      if(url){localStorage.setItem("cgames_stats_endpoint",url);localStorage.setItem("cgames_stats_partner_token",partnerToken);}
+      else{localStorage.removeItem("cgames_stats_endpoint");localStorage.removeItem("cgames_stats_partner_token");}
+      setStatus(url?"Connection settings saved only in this browser.":"Connection settings cleared.");
+    }catch(e){setStatus("Could not save settings on this device. "+e.message);}
+  });
+  document.getElementById("sync").addEventListener("click",sync);
+  document.getElementById("export").addEventListener("click",async function(){
+    try{
+      var events=await getAllEvents(),blob=new Blob([JSON.stringify({format:"cgames-stats-backup-v1",exportedAt:new Date().toISOString(),events:events},null,2)],{type:"application/json"});
+      var link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="cgames-stats-backup.json";link.click();URL.revokeObjectURL(link.href);
+      setStatus("Exported "+events.length+" events. Keep the backup somewhere safe.");
+    }catch(e){setStatus("Backup export failed. "+e.message);}
+  });
+  document.getElementById("import").addEventListener("click",function(){document.getElementById("backupFile").click();});
+  document.getElementById("backupFile").addEventListener("change",async function(event){
+    var file=event.target.files&&event.target.files[0];if(!file)return;
+    try{
+      if(file.size>20*1024*1024)throw new Error("Backup file is larger than 20 MB.");
+      var backup=JSON.parse(await file.text());
+      if(!backup||backup.format!=="cgames-stats-backup-v1"||!Array.isArray(backup.events)||!backup.events.every(isEvent))throw new Error("This is not a valid cGames stats backup.");
+      var db=await openDb();
+      await transaction(db,"events","readwrite",function(tx){var store=tx.objectStore("events");backup.events.forEach(function(item){store.put(item);});});
+      await render();setStatus("Imported "+backup.events.length+" events. Existing events were de-duplicated by event ID; this browser's mailbox claim was unchanged.");
+    }catch(e){setStatus("Backup import failed. "+e.message);}
+    finally{event.target.value="";}
+  });
+  try{
+    var savedUrl=localStorage.getItem("cgames_stats_endpoint")||"";
+    endpoint.value=savedUrl;token.value=localStorage.getItem("cgames_stats_partner_token")||"";
+  }catch(e){setStatus("Browser local storage is unavailable. Connection settings cannot be saved.");}
+  render().then(async function(){
+    var count=(await getAllEvents()).length;
+    if(count)setStatus(count+" events are stored in this browser. Export a backup regularly.");
+  }).catch(function(e){setStatus("Could not open the local stats store. "+e.message);});
+})();
+</script>
+</body>
+</html>

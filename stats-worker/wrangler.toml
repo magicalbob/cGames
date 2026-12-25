@@ -1,0 +1,12 @@
+name = "cgames-stats-mailbox"
+main = "src/index.mjs"
+compatibility_date = "2026-12-24"
+
+[vars]
+ALLOWED_ORIGIN = "https://magicalbob.github.io"
+
+[[d1_databases]]
+binding = "STATS"
+database_name = "cgames-stats"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+migrations_dir = "migrations"

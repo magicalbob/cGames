@@ -3,10 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const FakeTimers = require('@sinonjs/fake-timers');
-
 const ROOT = path.join(__dirname, '..');
 const HTML_PATH = path.join(ROOT, 'Pairs-Family.html');
-
 const LABELS = ['Dad', 'Mum', 'Robert', 'Chris'];
 // card label -> clip said when the card is tapped
 const TAP_CLIP = { Dad: 'dad', Mum: 'mum', Robert: 'robert', Chris: 'chris' };
@@ -17,7 +15,6 @@ const YEAH_CLIP = {
 const YEAH_TEXT = {
   Dad: 'Yeah Daddy!', Mum: 'Yeah Mummy!', Robert: 'Yeah Bob!', Chris: 'Yeah Christopher!',
 };
-
 function createFakeIndexedDB() {
   const databases = new Map();
   return {
@@ -94,7 +91,6 @@ function clipUrl(name) {
   const bytes = fs.readFileSync(path.join(ROOT, 'audio', name + '.mp3'));
   return 'data:audio/mpeg;base64,' + bytes.toString('base64');
 }
-
 /**
  * Load the real game page in jsdom with fake timers and a fake Audio class.
  * Returns helpers for tapping cards and moving time forward.
@@ -104,10 +100,8 @@ function loadGame({ storage = {}, indexedDB = null, fetch: fetchImpl = null } = 
   const played = []; // every audio source the game asked to play, in order
   const errors = [];
   let clock;
-
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', (e) => errors.push(e));
-
   const dom = new JSDOM(html, {
     runScripts: 'dangerously',
     url: 'https://example.test/Pairs-Family.html',
@@ -131,11 +125,9 @@ function loadGame({ storage = {}, indexedDB = null, fetch: fetchImpl = null } = 
       };
     },
   });
-
   const { window } = dom;
   const doc = window.document;
   const $ = (sel) => doc.querySelector(sel);
-
   const game = {
     window, doc, played, errors, $,
     tick: (ms) => clock.tick(ms),
@@ -159,5 +151,4 @@ function loadGame({ storage = {}, indexedDB = null, fetch: fetchImpl = null } = 
   };
   return game;
 }
-
 module.exports = { ROOT, HTML_PATH, LABELS, TAP_CLIP, YEAH_CLIP, YEAH_TEXT, clipUrl, createFakeIndexedDB, loadGame };
